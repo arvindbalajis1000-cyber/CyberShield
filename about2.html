@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | CyberShield</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f8fafb;
+            --bg-secondary: #ffffff;
+            --fg-primary: #1a2a3a;
+            --fg-secondary: #4a5568;
+            --accent-teal: #0d7377;
+            --accent-teal-light: #14919b;
+            --accent-coral: #ff6b35;
+            --accent-gold: #f7b538;
+            --border-color: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg-primary);
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #0d7377 0%, #14919b 50%, #0a5a5c 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 1rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent-coral);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover { color: #ffffff; }
+        .nav-link:hover::after { width: 80%; }
+        .nav-link.active { color: #ffffff; }
+        .nav-link.active::after { width: 80%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-coral) 0%, #ff8a5b 100%);
+            color: white;
+            padding: 0.875rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            padding: 0.875rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .problem-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-coral), var(--accent-gold));
+        }
+
+        .problem-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, var(--accent-teal) 0%, var(--accent-teal-light) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            color: white;
+            transition: all 0.4s ease;
+        }
+
+        .solution-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(13, 115, 119, 0.3);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-teal);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 24px;
+            width: 2px;
+            height: calc(100% - 12px);
+            background: var(--border-color);
+        }
+
+        .timeline-item:last-child::after { display: none; }
+
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-teal) 0%, var(--accent-coral) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: linear-gradient(135deg, #0d7377 0%, #0a5a5c 100%);
+                flex-direction: column;
+                padding: 1rem;
+                transform: translateY(-150%);
+                opacity: 0;
+                transition: all 0.3s ease;
+                z-index: 1000;
+            }
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            .nav-link { padding: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="hero-bg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <span class="text-white font-bold text-xl font-['Space_Grotesk']">CyberShield</span>
+                </a>
+                
+                <div class="hamburger" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="nav-links flex items-center gap-1" id="navLinks">
+                    <a href="index3.html" class="nav-link">Home</a>
+                    <a href="about2.html" class="nav-link active">About</a>
+                    <a href="awareness.html" class="nav-link">Magazines</a>
+                    <a href="chat.html" class="nav-link">Parents Chat</a>
+                    <a href="contact2.html" class="nav-link">Support</a>
+                    <a href="login.html" class="nav-link ml-4 btn-secondary">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-24 relative">
+        <div class="container mx-auto px-4 text-center text-white">
+            <h1 class="text-4xl lg:text-5xl font-bold mb-6">About CyberShield</h1>
+            <p class="text-lg opacity-90 max-w-2xl mx-auto">
+                Understanding the challenges families face in the digital age and providing meaningful solutions.
+            </p>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 animate-on-scroll">
+                <h2 class="text-3xl lg:text-4xl font-bold mb-4">The Problems Parents Face</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    In today's hyper-connected world, parents struggle with unprecedented challenges in managing their children's digital lives.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="problem-card animate-on-scroll">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Excessive Screen Time</h3>
+                            <p class="text-gray-600">Children spend an average of 7+ hours daily on screens, affecting sleep, physical health, and academic performance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem-card animate-on-scroll">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Exposure to Inappropriate Content</h3>
+                            <p class="text-gray-600">Without proper safeguards, children can easily access violent, explicit, or harmful content online.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem-card animate-on-scroll">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Cyberbullying and Online Harassment</h3>
+                            <p class="text-gray-600">37% of students experience cyberbullying, often suffering in silence without parents' knowledge.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem-card animate-on-scroll">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Privacy and Security Risks</h3>
+                            <p class="text-gray-600">Children unknowingly share personal information, making them vulnerable to identity theft and predators.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem-card animate-on-scroll">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Social Isolation and Mental Health</h3>
+                            <p class="text-gray-600">Excessive gadget use leads to reduced face-to-face interactions, anxiety, and depression among children.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem-card animate-on-scroll">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-pink-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">In-App Purchases and Scams</h3>
+                            <p class="text-gray-600">Children make unauthorized purchases or fall victim to online scams targeting young users.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="py-20" style="background: linear-gradient(180deg, #e8f4f4 0%, #f8fafb 100%);">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 animate-on-scroll">
+                <h2 class="text-3xl lg:text-4xl font-bold mb-4">Our Solution</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    DAV students have developed a comprehensive platform to address these challenges and empower families.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <div class="solution-card animate-on-scroll">
+                    <svg class="w-10 h-10 mb-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-2">24/7 Support System</h3>
+                    <p class="opacity-90 text-sm">Immediate access to emergency support and guidance whenever you need it.</p>
+                </div>
+
+                <div class="solution-card animate-on-scroll">
+                    <svg class="w-10 h-10 mb-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-2">Awareness Magazines</h3>
+                    <p class="opacity-90 text-sm">Educational resources and guides to help parents and children understand digital safety.</p>
+                </div>
+
+                <div class="solution-card animate-on-scroll">
+                    <svg class="w-10 h-10 mb-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-2">Parents Community</h3>
+                    <p class="opacity-90 text-sm">Connect with other parents to share experiences, tips, and support each other.</p>
+                </div>
+
+                <div class="solution-card animate-on-scroll">
+                    <svg class="w-10 h-10 mb-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-2">Child Safety First</h3>
+                    <p class="opacity-90 text-sm">All resources designed with child safety as the top priority, age-appropriate content.</p>
+                </div>
+
+                <div class="solution-card animate-on-scroll">
+                    <svg class="w-10 h-10 mb-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-2">Expert Knowledge</h3>
+                    <p class="opacity-90 text-sm">Content curated by students with guidance from educators and cybersecurity experts.</p>
+                </div>
+
+                <div class="solution-card animate-on-scroll">
+                    <svg class="w-10 h-10 mb-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-2">Real-Time Updates</h3>
+                    <p class="opacity-90 text-sm">Stay informed about the latest threats and protection strategies as they emerge.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Story Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl lg:text-4xl font-bold mb-8 text-center animate-on-scroll">Our Story</h2>
+                
+                <div class="animate-on-scroll">
+                    <div class="timeline-item">
+                        <h3 class="text-lg font-bold mb-2">Identifying the Problem</h3>
+                        <p class="text-gray-600">As students at DAV BGPM, we noticed our younger siblings and cousins spending increasing amounts of time on gadgets, often unsupervised. We saw parents struggling to understand the digital world their children inhabited.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <h3 class="text-lg font-bold mb-2">Research and Understanding</h3>
+                        <p class="text-gray-600">We conducted surveys in our community and found that 78% of parents were concerned about their children's online activities but didn't know where to turn for help.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <h3 class="text-lg font-bold mb-2">Building the Solution</h3>
+                        <p class="text-gray-600">Led by Arvind, our team of 15+ dedicated students spent 6 months developing this platform, combining technical skills with our understanding of real family needs.</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <h3 class="text-lg font-bold mb-2">Launching CyberShield</h3>
+                        <p class="text-gray-600">Today, we're proud to offer this free resource to families everywhere. Every feature was designed with input from parents, educators, and cybersecurity experts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 hero-bg relative">
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Join Our Mission</h2>
+            <p class="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
+                Together, we can create a safer digital world for our children. Get started today.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="login.html" class="btn-primary">Get Started</a>
+                <a href="contact.html" class="btn-secondary">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <p class="text-gray-400">Children's Cyber Security 2.0 - An Initiative by DAV BGPM</p>
+                <p class="text-sm text-gray-500 mt-2">Lead Developer: Arvind</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), index * 100);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

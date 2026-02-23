@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Support | CyberShield</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f8fafb;
+            --fg-primary: #1a2a3a;
+            --accent-teal: #0d7377;
+            --accent-teal-light: #14919b;
+            --accent-coral: #ff6b35;
+            --border-color: #e2e8f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--fg-primary); }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+
+        .hero-bg { background: linear-gradient(135deg, #0d7377 0%, #14919b 50%, #0a5a5c 100%); }
+        .nav-link { position: relative; padding: 0.5rem 1rem; color: rgba(255, 255, 255, 0.85); font-weight: 500; transition: all 0.3s ease; }
+        .nav-link::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background: var(--accent-coral); transition: all 0.3s ease; transform: translateX(-50%); }
+        .nav-link:hover { color: #ffffff; }
+        .nav-link:hover::after { width: 80%; }
+        .nav-link.active { color: #ffffff; }
+        .nav-link.active::after { width: 80%; }
+
+        .btn-primary { background: linear-gradient(135deg, var(--accent-coral) 0%, #ff8a5b 100%); color: white; padding: 1rem 2rem; border-radius: 12px; font-weight: 600; transition: all 0.3s ease; border: none; cursor: pointer; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        
+        .btn-secondary { background: transparent; color: white; padding: 0.875rem 2rem; border-radius: 50px; font-weight: 600; border: 2px solid rgba(255, 255, 255, 0.5); cursor: pointer; transition: all 0.3s ease; }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.8); }
+
+        .support-card { background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color); transition: all 0.3s ease; cursor: pointer; }
+        .support-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12); }
+        .support-card.selected { border-color: var(--accent-teal); box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.1); }
+        .support-card.emergency { border-left: 4px solid #ef4444; }
+        .support-card.emergency.selected { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1); }
+        .support-card.general { border-left: 4px solid var(--accent-teal); }
+
+        .input-field { width: 100%; padding: 1rem 1.25rem; border: 2px solid var(--border-color); border-radius: 12px; font-size: 1rem; transition: all 0.3s ease; background: white; }
+        .input-field:focus { outline: none; border-color: var(--accent-teal); box-shadow: 0 0 0 4px rgba(13, 115, 119, 0.1); }
+        textarea.input-field { min-height: 150px; resize: vertical; }
+
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 10px; }
+        .hamburger span { width: 25px; height: 3px; background: white; border-radius: 3px; }
+        
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links { position: fixed; top: 70px; left: 0; right: 0; background: linear-gradient(135deg, #0d7377 0%, #0a5a5c 100%); flex-direction: column; padding: 1rem; transform: translateY(-150%); opacity: 0; transition: all 0.3s ease; z-index: 1000; }
+            .nav-links.active { transform: translateY(0); opacity: 1; }
+            .nav-link { padding: 1rem; text-align: center; }
+        }
+        
+        .user-badge { display: inline-flex; align-items: center; gap: 2px; padding: 4px 12px; background: #e6fffa; border: 1px solid var(--accent-teal); border-radius: 50px; color: var(--accent-teal); font-size: 0.875rem; font-weight: 600; }
+        .pulse { animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        
+        .success-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .success-modal.show { opacity: 1; visibility: visible; }
+        .modal-content { background: white; border-radius: 24px; padding: 3rem; text-align: center; max-width: 400px; margin: 1rem; transform: scale(0.9); transition: transform 0.3s ease; }
+        .success-modal.show .modal-content { transform: scale(1); }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="hero-bg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <span class="text-white font-bold text-xl font-['Space_Grotesk']">CyberShield</span>
+                </a>
+                
+                <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+
+                <div class="nav-links flex items-center gap-1" id="navLinks">
+                    <a href="index3.html" class="nav-link">Home</a>
+                    <a href="about2.html" class="nav-link">About</a>
+                    <a href="awareness.html" class="nav-link">Magazines</a>
+                    <a href="chat.html" class="nav-link">Parents Chat</a>
+                    <a href="contact3.html" class="nav-link active">Support</a>
+                    <a href="login.html" class="nav-link ml-4 btn-secondary">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-12 relative">
+        <div class="container mx-auto px-4 text-center text-white">
+            <h1 class="text-4xl lg:text-5xl font-bold mb-2">Contact Support</h1>
+            <p class="text-lg opacity-90 max-w-2xl mx-auto">We're here to help. Choose the type of support you need.</p>
+            <!-- User Badge (if logged in) -->
+            <div id="userBadgeArea" class="mt-4 hidden">
+                <span class="user-badge">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="badgeName">User</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <div class="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                
+                <!-- Left Column: User History -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+                        <h3 class="font-bold text-lg mb-4">Your Message History</h3>
+                        <div id="historyContainer" class="space-y-3 max-h-96 overflow-y-auto">
+                            <!-- History populated by JS -->
+                        </div>
+                        <div id="loginPrompt" class="text-center py-8 text-gray-500 text-sm hidden">
+                            <p class="mb-3">Login to track your messages.</p>
+                            <a href="login.html" class="text-teal-600 font-semibold hover:underline">Login Now</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Form -->
+                <div class="lg:col-span-2">
+                    <h2 class="text-2xl font-bold mb-6">Select Support Type</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="support-card emergency" onclick="selectSupportType('emergency')" id="emergencyCard">
+                            <div class="flex items-center gap-4 mb-3">
+                                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center pulse">
+                                    <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-red-600">Emergency</h3>
+                                    <p class="text-xs text-gray-500">Immediate threat</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600">Cyberbullying, predation, or urgent security issues.</p>
+                        </div>
+
+                        <div class="support-card general" onclick="selectSupportType('support')" id="supportCard">
+                            <div class="flex items-center gap-4 mb-3">
+                                <div class="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold" style="color: var(--accent-teal);">General Support</h3>
+                                    <p class="text-xs text-gray-500">Questions & guidance</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600">Parental controls, advice, and general queries.</p>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hidden" id="contactForm">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold">Send a message</h3>
+                            <span id="supportTypeBadge" class="px-4 py-2 rounded-full text-sm font-medium"></span>
+                        </div>
+
+                        <form id="messageForm" onsubmit="sendMessage(event)">
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Your Name</label>
+                                    <input type="text" id="senderName" class="input-field" placeholder="Enter your name" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Email Address</label>
+                                    <input type="email" id="senderEmail" class="input-field" placeholder="Enter your email" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium mb-2">Subject</label>
+                                <input type="text" id="messageSubject" class="input-field" placeholder="Brief description" required>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium mb-2">Message</label>
+                                <textarea id="messageContent" class="input-field" placeholder="Describe your concern in detail" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-primary w-full flex items-center justify-center gap-2" id="submitBtn">
+                                <span id="btnText">Send Message</span>
+                                <span id="btnLoader" class="hidden">
+                                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="modal-content">
+            <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">Message Sent!</h3>
+            <p class="text-gray-600 mb-6">We have received your message and will respond shortly.</p>
+            <button onclick="closeModal()" class="btn-primary">Close</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">Children's Cyber Security 2.0 - An Initiative by DAV BGPM</p>
+        </div>
+    </footer>
+
+    <script>
+        // ================= EMAILJS CONFIGURATION =================
+        // PASTE YOUR KEYS HERE
+        const EMAILJS_CONFIG = {
+            publicKey: 'YMHpOQN6v1y-lLgbv',
+            serviceID: 'service_5fkzceb',
+            templateID: 'template_w6fb67r',
+            targetEmail: 'arvindbalaji632@gmail.com' // The email to receive messages
+        };
+        // ==========================================================
+
+        let selectedType = null;
+        let currentUser = JSON.parse(localStorage.getItem('cyberShieldCurrentUser')) || null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUIForUser();
+            renderHistory();
+        });
+
+        function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
+
+        function updateUIForUser() {
+            if (currentUser) {
+                document.getElementById('senderName').value = currentUser.name || '';
+                document.getElementById('senderEmail').value = currentUser.email || '';
+                document.getElementById('badgeName').textContent = currentUser.name.split(' ')[0];
+                document.getElementById('userBadgeArea').classList.remove('hidden');
+                document.getElementById('historyContainer').classList.remove('hidden');
+                document.getElementById('loginPrompt').classList.add('hidden');
+            } else {
+                document.getElementById('historyContainer').classList.add('hidden');
+                document.getElementById('loginPrompt').classList.remove('hidden');
+                document.getElementById('userBadgeArea').classList.add('hidden');
+            }
+        }
+
+        function selectSupportType(type) {
+            selectedType = type;
+            document.querySelectorAll('.support-card').forEach(c => c.classList.remove('selected'));
+            
+            const card = document.getElementById(type === 'emergency' ? 'emergencyCard' : 'supportCard');
+            card.classList.add('selected');
+            
+            const badge = document.getElementById('supportTypeBadge');
+            if (type === 'emergency') {
+                badge.textContent = 'Emergency';
+                badge.className = 'px-4 py-2 rounded-full text-sm font-medium bg-red-100 text-red-600';
+            } else {
+                badge.textContent = 'General Support';
+                badge.className = 'px-4 py-2 rounded-full text-sm font-medium bg-teal-100 text-teal-600';
+            }
+            
+            document.getElementById('contactForm').classList.remove('hidden');
+            document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function sendMessage(event) {
+            event.preventDefault();
+            
+            if (!selectedType) {
+                alert('Please select a support type first.');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+
+            btn.disabled = true;
+            btnText.classList.add('hidden');
+            btnLoader.classList.remove('hidden');
+
+            const templateParams = {
+                to_email: EMAILJS_CONFIG.targetEmail,
+                from_name: document.getElementById('senderName').value,
+                from_email: document.getElementById('senderEmail').value,
+                subject: document.getElementById('messageSubject').value,
+                message: document.getElementById('messageContent').value,
+                support_type: selectedType
+            };
+
+            // Send via EmailJS
+            emailjs.send(EMAILJS_CONFIG.serviceID, EMAILJS_CONFIG.templateID, templateParams, EMAILJS_CONFIG.publicKey)
+                .then(function(response) {
+                    console.log('SUCCESS!', response.status, response.text);
+                    
+                    // Save to user history
+                    saveMessageToHistory(templateParams);
+                    
+                    // Show success
+                    showSuccessModal();
+                    
+                    // Reset form
+                    document.getElementById('messageForm').reset();
+                    updateUIForUser(); // Re-fill name/email
+                    
+                    btn.disabled = false;
+                    btnText.classList.remove('hidden');
+                    btnLoader.classList.add('hidden');
+                }, function(error) {
+                    console.log('FAILED...', error);
+                    alert('Failed to send message. Please check your EmailJS keys and internet connection.');
+                    btn.disabled = false;
+                    btnText.classList.remove('hidden');
+                    btnLoader.classList.add('hidden');
+                });
+        }
+
+        function saveMessageToHistory(params) {
+            if (!currentUser) return;
+
+            const newMessage = {
+                id: Date.now(),
+                subject: params.subject,
+                message: params.message,
+                type: selectedType,
+                date: new Date().toISOString()
+            };
+
+            // Update currentUser object
+            currentUser.messages = currentUser.messages || [];
+            currentUser.messages.unshift(newMessage);
+            
+            // Save to local storage
+            localStorage.setItem('cyberShieldCurrentUser', JSON.stringify(currentUser));
+
+            // Update users list in storage
+            let users = JSON.parse(localStorage.getItem('cyberShieldUsers')) || [];
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('cyberShieldUsers', JSON.stringify(users));
+            }
+
+            // Re-render history list
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            if (!currentUser || !currentUser.messages || currentUser.messages.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 text-sm py-4">No messages sent yet.</p>';
+                return;
+            }
+
+            container.innerHTML = currentUser.messages.map(msg => `
+                <div class="bg-gray-50 rounded-xl p-3 text-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-semibold text-gray-800 truncate w-2/3">${escapeHtml(msg.subject)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs ${msg.type === 'emergency' ? 'bg-red-100 text-red-600' : 'bg-teal-100 text-teal-600'}">${msg.type}</span>
+                    </div>
+                    <p class="text-gray-500 text-xs truncate">${escapeHtml(msg.message)}</p>
+                    <p class="text-gray-400 text-xs mt-1">${new Date(msg.date).toLocaleString()}</p>
+                </div>
+            `).join('');
+        }
+
+        function showSuccessModal() { document.getElementById('successModal').classList.add('show'); }
+        function closeModal() { document.getElementById('successModal').classList.remove('show'); }
+        function escapeHtml(text) { if(!text) return ''; return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+    </script>
+</body>
+</html>
